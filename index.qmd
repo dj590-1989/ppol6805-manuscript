@@ -1,137 +1,197 @@
 ---
-title: "Coup-Proofing via Capital Relocation"
+title: "Pollution Measurement in Delhi - When Measurement becomes suspect"
 subtitle: "PPOL 6805 / DSAN 6750: GIS for Spatial Data Science"
 authors:
-  - name: Jeff Jacobs
-    email: jj1088@georgetown.edu
+  - name: Divyanshu Jha
     affiliation: Georgetown University
-    corresponding: true
 df-print: kable
-bibliography: GIS_Manuscript.bib
+bibliography: aqi_refs.bib
 csl: chicago-17-no-url.csl
-title-block-banner: "#E69F0095"
+title-block-banner: "#00e60495"
 title-block-banner-color: "black"
 format:
   html:
     df-print: kable
-    include-in-header:
-      text: |
-        <script type='module' src='https://js.arcgis.com/4.34/embeddable-components/'></script>
+    toc: true
   pdf:
-    # https://quarto.org/docs/reference/formats/pdf.html
     link-citations: true
 prefer-html: true
 ---
 
 ## Introduction
 
-Several previous studies have found robust relationships between spatial properties of a country's **capital city** and that country's propensity for ethnic and political **conflict** and **"instability"**.
+Since late 2025, Delhi's air-quality monitors have been at the centre of a political dispute. The opposition alleges that station data are being managed, that new stations were placed in green or distant areas, and that areas around sensors are watered to lower readings; the pollution control authorities deny tampering. It is also unclear whether readings are driven more by thermal power plants in the region or by the seasonal crop fires in the northern states. Compositional studies of pollution sources, seasonal variations, local and annual wind patterns and watershed-versus-administrative boundary issues compound the complexity of any consensus on data, let alone figure out the solution to the issue.
 
-Perceptions of this linkage also have an effect on "coup-proofing" decisions made by national governments. A recent BBC interview with Equatorial Guinea's President Teodoro Obiang, for example, highlighted this as a factor behind his decision to relocate the capital city:
 
-> It's the remoteness of Oyala that makes it so appealing to President Obiang. In a rare interview he described how rebels had recently plotted a seaborne assault on his palace in the current capital, Malabo. 'We need a secure place for my government and for future governments. That's why we have created Oyala, to guarantee the government of Equatorial Guinea.' [@sackur_equatorial_2012]
+![Pollution Haze over north India and farm fires in northern states.](images/nasa-delhi-pollution-1573005259.jpg){#fig-pollution width=80%}
 
-This case is far from exceptional, as an even more recent *Washington Post* article points out with respect to Myanmar's decision to move its capital from Yangon to Naypyidaw:
+I use spatial data analysis to conduct tests on the spatial positioning of these sensors, spatial correlations in readings over time and spatial autocorrelations between major pollution sources (coal plants and farm fires in the northern states). They can show whether the monitors stand where people live, how pollution is spread across them, whether any station departs from its neighbours in a way chance does not explain, and whether readings track coal plants or fires. This study asks those questions for seven north Indian states (Delhi, Haryana, Punjab, Rajasthan, Uttar Pradesh, Bihar and Madhya Pradesh), with Delhi-NCR as a sub-region. Every test uses a null model and 999 simulations or permutations.
 
-> Analysts have described the decision as motivated by a desire to secure the military’s seat of power from any threat of protests or invasions. [@berger_myanmars_2021]
+| ID | Hypothesis |
+|---|---|
+| P1a | Delhi monitors sit in lower-density cells than population-proportional placement would give |
+| P1b | Delhi monitors sit in lower-density cells than random placement would give |
+| P2 | Station PM2.5 is positively spatially autocorrelated, and the clustering remains after adjusting for population |
+| P3 | Stations diverge abruptly from their neighbours, more so in high-pollution winter months |
+| P4 | Station SO2 and PM2.5 fall with distance from coal plants |
+| P5 | Daily PM2.5 is associated with fire activity in Punjab and Haryana, at lags of up to three days |
+| P6 | The fire association weakens with distance from the fires |
 
-Most of these studies, however, are based on observations of **conflict events**. In this study, we study the more fundamental variable of a capital's distance from the **population centroid** of the country.
+: Hypotheses {#tbl-hyp}
 
-## Literature Review
+## Literature Review 
 
-@campante_capital_2019 analyzes the relationship between the distance to a **capital city** and the **appearance of conflict** in a given country. Their two key findings are that:
+Monitoring networks are rarely placed at random, and where they stand shapes what they can see. @wang_monitoring_2024 find that the US regulatory PM2.5 network leaves some concentration hotspots uncaptured. This study asks the same placement question for Delhi using point-pattern tools [@baddeley_spatial_2015]: observed station locations are compared with simulated placements drawn from a chosen null intensity. For readings, spatial autocorrelation is measured with Moran's I and local indicators of spatial association [@anselin_local_1995; @bivand_applied_2013], and spatial lag models handle residual dependence.
 
-> Conflict is more likely to emerge (and dislodge incumbents) closer to the capital
+## Data
 
-and
+| Dataset | Use |
+|---|---|
+| OpenAQ v3 [@openaq] | Station locations and daily mean PM2.5, PM10 and SO2 |
+| GHS-POP R2023A, 2025 epoch [@schiavina_ghspop_2023] | Residents per 100 m cell, aggregated to 500 m |
+| NASA FIRMS VIIRS 375 m [@nasa_firms; @schroeder_viirs_2014] | Satellite fire detections |
+| WRI Global Power Plant Database v1.3.0 [@wri_gppd] | Coal plant locations and capacity |
+| Natural Earth | State boundaries |
 
-> Isolated capitals are associated with misgovernance.
+: Datasets {#tbl-data}
 
-This first finding is illustrated in @fig-conflict-dist.
+**Readings.** Daily means were pulled for 265 stations from 18 February 2025 to 28 November 2026. OpenAQ holds no data for these stations between 17 October 2022 and 18 February 2025, and the earlier and later records share no days, so no comparison across that gap is attempted. For cross-sectional tests I use the last 12 months (29 November 2025 to 28 November 2026), stations with at least 70% of days, and one sensor per station. The resulting table has 221 stations (207 with PM2.5, 200 with SO2). Pusa DPCC is excluded as a duplicate of Pusa IMD, which leaves 50 Delhi stations in the placement test.
 
-![The "core" finding in @campante_capital_2019, where the probability of conflict decreases with distance from a national capital, and where this effect is *greater* for less-dense states.](images/conflict_dist.svg){#fig-conflict-dist}
+**Fires.** VIIRS detections for 73.5-78°E, 27.5-32.7°N. The standard product supplies 69,444 vegetation-fire detections to 31 August 2026, and the near-real-time product supplies the rest. Detections of non-vegetation type or low confidence are dropped; the near-real-time product carries no type field, so that screen does not apply after August 2026.
 
-Within the political economy literature, a series of studies starting with @nunn_ruggedness_2012 have shown how the effects of geospatial features like "terrain ruggedness" can differ wildly (e.g., can flip signs) between African and non-African states due to the history of slave-raiding and its effect on societal levels of trust [@nunn_slave_2011]. @herbst_states_2000 thus "zooms in" specifically on the effect of capital-to-population distance on political instability within Sub-Saharan Africa.
+**Plants.** 253 coal plants in India, of which 129 fall in the seven states plus a 100 km margin (90 inside the states), totalling about 108 GW. The largest cluster is Singrauli on the Uttar Pradesh-Madhya Pradesh border (Vindhyachal 4,760 MW, Sasan 3,960 MW, Rihand 3,000 MW and Anpara 2,630 MW).
 
-This historically-informed focus on postcolonial state-building provides a more nuanced view, wherein the single independent variable (distance to national capital) used in studies like @campante_capital_2019 is disaggregated into something like "distribution of major population centers relative to national capital".
+All distances are in EPSG:7755 (metres).
 
-This disaggregation, in turn, allows **first-order** and **second-order** GIS measures to be used to define and test hypotheses about the relationship between geography and political instability. First, "population centers" are defined based on first-order **population intensity functions**: subregions whose mean population intensity is above a certain threshold are interpreted as potentially "rebellious" population centers, over which that the central government in the capital aims to maximize control^[Sociologically, @herbst_states_2000 thus follows the "Weberian" definition of the state, as the entity possessing a monopoly over the legally-legitimized use of violence over a certain territory [@weber_vocation_1919].]. The *difficulty* of exerting this control is then defined based on a second-order **pairwise correlation functions**, where greater average distances between *pairs* of population centers are hypothesized to cause greater instability.
-
-As shown in @fig-5-2, for example, @herbst_states_2000 classifies the Democratic Republic of the Congo as a state with "difficult" population density based on these criteria, since the **capital** and largest city (Kinshasa) in the far west of the country is extremely distant from the next two largest cities (Mbuji-Mayi near the direct center and Lubumbashi in the far southeast). In contrast, Benin's population density is classified as "favorable", as density decreases with almost perfect exponential decay per increase in distance from the capital (Porto-Novo) and largest city (Cotonou), both in the far south of the country.
-
-:::: {layout="[1,1]" layout-align="center"}
-
-![Example countries with population distributions classified as "favorable" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-2.svg){#fig-5-2 fig-align="center"}
-
-![Example countries with population distributions classified as "difficult" (with respect to centralized state power and stability) in @herbst_states_2000](images/fig5-4.svg){#fig-5-4 fig-align="center"}
-
-::::
+## AI Use Disclosure
+This project has been built trying to balance learning with the genuine curiosity of how far AI enabled code writing can take us in asking open ended policy relevant question in low data availability scenarios. One set of R coding was done manually for singular application of techniques learnt in class (spatial autocorrelations, regression models, Morans I etc) but data cleaning and report writing as well as drawing up visualizations liberally used Claude assisted generation.
 
 ## Methodology
 
-The **population centroids** we use herein might require some explanation, since the term "centroid" can be ambiguous. Here, we draw on the population centroid definition (along with the data) used in @hall_population_2019.
+- **Placement (P1).** Delhi is chosen as the window. The statistic is the mean log10(1 + population density) at the station points. The null is 999 `rpoispp` patterns of 50 points under five intensities: uniform across Delhi, uniform within built-up cells (at least 300, 1,500 and 5,000 people per km²), and proportional to population.
+- **Autocorrelation (P2).** Moran's I with neighbours within a distance band (`st_dist_band`), row-standardised weights and 999 permutations. Local Moran's I classifies stations as high-high, low-low or outlier clusters, with a false discovery rate correction. `lm` tests whether population explains the clustering.
+- **Divergence (P3).** For each Delhi station and day, the gap is log PM2.5 minus the mean of its neighbours within 15 km (at least three reporting). Each station's gap is standardised against its own typical gap. A day below -3 is a sudden low. Level shifts compare the mean gap over the following 30 days with the previous 30.
+- **Plants (P4).** `lm` and the spatial lag model (`lagsarlm`) of log SO2 and log PM2.5 on log distance to the nearest coal plant, capacity within 100 km, local population and state, with Moran's I on the residuals.
+- **Fires (P5, P6).** Station-by-day panel of log PM2.5 on log(1 + fire counts) at lags of 0-3 days within 200 km (P5) and in three distance rings (P6), with station and week effects. Because daily readings are strongly autocorrelated, standard errors are clustered by station and by date [@cameron_robust_2011]; this is the only technique beyond the course toolkit.
+- **Fire clustering.** Local Moran's I on 10 km cell counts maps hotspots by season. The pair correlation function `pcf` is compared with an envelope from patterns simulated from a smoothed intensity (σ = 20 km, 39 simulations per day). A cell-by-day panel on 20 km cells asks whether fire today follows fire in neighbouring cells yesterday.
 
-## Exploratory Data Analysis (EDA)
+## Exploratory Data Analysis
 
-Here we plot the base GIS objects we're analyzing: the location of each **capital city** (in purple) and each **population centroid** (in yellow).
+The coal plant map shows where the main sources lie relative to the study states, and the daily fire series shows the burning seasons.
 
-```{r}
-#| label: imports
-library(tidyverse) |> suppressPackageStartupMessages()
-library(sf) |> suppressPackageStartupMessages()
-library(mapview) |> suppressPackageStartupMessages()
-# Fixes "API Key Required" message
-mapviewOptions(basemaps = c("Esri.WorldGrayCanvas","Stadia.AlidadeSmoothDark","OpenStreetMap", "Esri.WorldImagery", "OpenTopoMap"))
-library(units) |> suppressPackageStartupMessages()
-cb_palette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
-```
+![Coal power plants in and near the study area, sized by capacity.](images/coal_plants.png){#fig-plants width=80%}
 
-```{r}
-#| label: load-eda
-merged_long_sf <- readRDS("data/merged_long_sf.rds")
-mapview(merged_long_sf, zcol="name", cex=4, label="geounit")
-```
+![Daily vegetation-fire detections in the Punjab-Haryana box. Wheat-residue peaks occur in April-May of both years and a smaller paddy-residue peak in October-November 2025. The autumn 2026 series is provisional.](images/fires_daily.png){#fig-fires width=90%}
 
-We then construct an **area-normalized** measure of capital-centroid distance $\text{dist}^{\textsf{AN}}$, using the formula
+![Location of Fires](images/fires_where.png){fig-fireswhere width = 90%}
 
-$$
-\text{dist}^{\textsf{AN}}_i = \text{dist}_i / \sqrt{\text{area}_i}.
-$$
+## Hypothesis Testing
 
-A plot of this measure by country looks as follows:
+### P1: Where Delhi's monitors stand
 
-```{r}
-#| label: plot-area
-merged_area_sf <- readRDS("data/merged_area_sf.rds")
-# Uncomment to export to geojson
-# merged_area_sf |> st_write("data/merged_area_sf.geojson")
-mapview(merged_area_sf, zcol="scaled_dist")
-```
+Delhi's 50 stations are spaced like a random pattern (Clark-Evans R = 0.93, p = 0.36; closest pair 663 m). The mean log10 population density at the stations is about 4.1 (roughly 12,600 people per km²).
 
-If the data was too big for `mapview`, the following is the same map hosted on ArcGIS and embedded here:
+![Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null.](images/delhi_placement_nulls.png){#fig-placement width=75%}
 
-<!-- Add custom element to <body> of your page -->
-<arcgis-embedded-map style="height:600px;width:100%;" item-id="138b4cf3f5e54863bd76d97b515124b1" theme="light" heading-enabled legend-enabled share-enabled center="12.539048194882033,32.107397539485724"scale="147914381.8978885" portal-url="https://georgetownuniv.maps.arcgis.com"></arcgis-embedded-map>
+- **P1b is not supported.** All 999 random placements across Delhi score lower than the real stations, so the monitors sit in denser areas than random placement would give. They are not in sparsely populated areas.
+- **P1a is supported.** None of the 999 population-proportional placements scores lower than the real stations (p = 0.001, the minimum possible), so the monitors sit in less dense areas than the population distribution would give.
+- **Built-up nulls.** Within cells of at least 300 people per km², 99.2% of random patterns score lower. Within cells of at least 1,500, 33.1% do, which is indistinguishable from the real stations. Within cells of at least 5,000, none do. The stations are in built-up Delhi but avoid its densest cores.
 
-## Hypothesis Testing (Regression)
+### P2: Spatial autocorrelation of readings
 
-```{r}
-#| label: load-regression-data
-merged_sub_sf <- readRDS("data/merged_sub_sf.rds")
-merged_sub_sf |> head()
-```
+Annual mean PM2.5 is positively and significantly autocorrelated against 999 permutations. The local map shows a high-high cluster centred on Delhi-NCR and a low-low cluster to its south-east; most stations are not significant.
 
-```{r}
-#| label: plot-regression
-merged_sub_sf |> ggplot(aes(x=scaled_dist, y=total_score, label=NAME_ENGLI)) +
-  geom_point() +
-  geom_smooth(method='lm', formula= y~x) +
-  geom_text(size=4, nudge_y = 0.075) +
-  theme_classic()
-```
+![Local Moran's I clusters of annual mean PM2.5.](images/pm25_local_clusters.png){#fig-lisa width=80%}
+
+Clustering persists after adjusting for population, so density alone does not explain it. Adding state as a control absorbs much of it, with residual Moran's I still positive (0.11-0.18 in the specifications reported). Most of the structure is therefore between states, not within them.
+
+### P3: Divergence from neighbours
+
+Divergence is concentrated in a few stations, not spread across the network.
+
+![The six Delhi stations with the largest sustained drop relative to their neighbours (30-day mean gap in log PM2.5).](images/p3_station_divergence.png){#fig-p3 width=85%}
+
+- **GK1 (Oberoi Terrace)** is the clearest case: 13.7% of its days are sudden lows, against under 5% for every other station. It slides over roughly March-August 2026 and then snaps back.
+- **DTU** sits well below its neighbours in early 2025, plunges in autumn 2025 and recovers.
+- **Largest 30-day drops** relative to neighbours: DTU -81% (from 15 August 2025), GK1 -69% (11 June 2026), NSIT Dwarka -64% (3 August 2026), Chandni Chowk -61% (19 August 2025) and IHBAS -58% (26 October 2025).
+- **No coordinated event.** At most 5 of about 35 reporting stations were flagged on any day.
+
+
+**Winter.** Divergence does not rise in the high-pollution months. The spread of stations around their neighbours is flat across Nov-Jan, and the highest values come in summer.
+
+![Weekly Delhi PM2.5 against measures of divergence from neighbours. The blue band is November-January.](images/p3_divergence_vs_pollution.png){#fig-winter width=85%}
+
+Comparing every three-month window, Nov-Jan ranks 7th of 20 with all stations. With GK1 and DTU removed it ranks around 3rd-5th, but by small margins (@fig-window). The stations whose gap falls most in winter are a mix of operators (CPCB, DPCC and IMD), so it is not an operator effect.
+
+![Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026.](images/p3_window_spread.png){#fig-window width=80%}
+
+### P4: Coal plants
+
+SO2 shows no association with proximity to plants. Mean SO2 is flat across distance bands (13.7, 15.2, 13.8 and 13.0 ppb at 0-25, 25-50, 50-100 and 100-200 km).
+
+| Outcome | Term | OLS with state | Spatial lag model |
+|---|---|---|---|
+| log SO2 | log distance to nearest plant | -0.024 (p = 0.58) | -0.031 (p = 0.48) |
+| log SO2 | capacity within 100 km (per GW) | +0.011 (p = 0.65) | +0.004 (p = 0.87) |
+| log PM2.5 | log distance to nearest plant | -0.061 (p = 0.010) | -0.062 (p = 0.004) |
+
+: Distance to coal plants and station readings, controlling for local population and state {#tbl-p4}
+
+![SO2 against distance to the nearest coal plant, by state.](images/p4_so2_distance.png){#fig-so2 width=75%}
+
+PM2.5 is about 4% lower per doubling of distance to the nearest plant, and the result survives the spatial lag (rho = 0.17; AIC 56.1 against 78.9 for OLS; residual Moran's I falls to 0.107 but stays significant, p = 0.003). 
+
+### P5 and P6: Crop-residue fires
+
+PM2.5 is higher on days following more fires within 200 km, at lags of 0, 1 and 3 days (coefficients 0.047, 0.044 and 0.035 per unit of log(1 + fires); lag 2 is near zero, 0.005, and its interval includes zero). 
+
+The distance pattern is clearer. Fires within 100 km in the previous three days carry a coefficient of 0.071 (about 5% higher PM2.5 per doubling of fire counts). Fires at 100-200 km (-0.001) and 200-300 km (0.011) are indistinguishable from zero.
+
+![Fire coefficients for PM2.5 with 95% intervals (two-way clustered by station and date).](images/p5_p6_fire_coefs.png){#fig-fire-coef width=85%}
+
+### Fire hotspots and clustering
+
+The same areas burn in both wheat seasons, and the autumn hotspot sits further west.
+
+![Local Moran's I hotspots of fire counts on 10 km cells, by season.](images/fire_hotspots.png){#fig-hotspots width=75%}
+
+On the two busiest days (11 May 2025 with 2,922 detections and 31 October 2025 with 613), the observed pair correlation function lies above the simulation envelope at every distance under 10 km, so fires cluster beyond what the smooth regional intensity predicts. Some of this is one large fire appearing as adjacent 375 m pixels.
+
+![Pair correlation function with envelope on the two busiest days.](images/fire_pcf_envelopes.png){#fig-pcf width=85%}
+
+Whether fire leads to nearby fire is not supported as a time-ordered process. In 20 km cells, fire today is predicted by the same cell yesterday (0.254) and by neighbouring cells yesterday (0.173), but even more by neighbouring cells tomorrow (0.325). If fire spread forward in time, yesterday's neighbours should matter more than tomorrow's. The pattern is therefore synchrony, with neighbouring cells burning on the same days, not spread.
 
 ## Discussion
 
+| Hypothesis | Result |
+|---|---|
+| P1a | Supported: stations sit in less dense places than population-proportional placement |
+| P1b | Not supported: stations are denser than random, not sparser |
+| P2 | Supported: clustering, concentrated in Delhi-NCR, largely between states |
+| P3 | Isolated station episodes (GK1, DTU); no winter increase; no coordinated event |
+| P4 | SO2: not supported. PM2.5: small distance effect, probably airshed |
+| P5 | Supported: association within 0-3 days |
+| P6 | Supported: association concentrated within 100 km |
+
+: Summary of results {#tbl-summary}
+
+Against the claims in the dispute, the placement results do not show monitors in sparse or remote parts of Delhi; they show monitors in built-up areas but below the density that population-proportional placement would give. The divergence screen finds two stations with long, unusual episodes and no network-wide pattern, and no extra divergence in the high-pollution months. On sources, proximity to coal plants does not explain SO2, while fire counts within 100 km are associated with higher PM2.5.
+
+## Limitations
+
+- **Data gap.** OpenAQ has no data for these stations between 17 October 2022 and 18 February 2025, so nothing can be said about changes across that period.
+- **One winter.** Only one full winter (2025-26) is covered, and the autumn 2026 fire and reading data are provisional.
+- **Placement is tested for Delhi only.** The seven-state version of P1 is not run.
+- **P3 is a screen.** The PM2.5/PM10 ratio test, which would speak to water-related interference, is not carried out. There is no rainfall or humidity data, and divergence from neighbours cannot distinguish tampering from drift, recalibration or local sources.
+- **Wind is excluded by design.** Plant and fire results are associations by proximity, not transport.
+- **Fire data.** Detections depend on the afternoon satellite overpass and on cloud, and are not burned area. The 2022 plant database is out of date for recent plants and retirements. The near-real-time fire data carry no type screen.
+- **Fire clustering test.** The envelopes use 39 simulations per day, a coarse 5% band.
+
 ## Conclusion
 
-Our evidence indicates that the spatial dynamics of **conflict** differ from the spatial dynamics of **misgovernance**.
+Delhi's monitors stand in built-up areas but not in the densest neighbourhoods, a pattern consistent with under-sampling of the densest areas, not with placement in remote ones. Two stations show long unusual episodes that deserve a field check, and the network shows no sign of coordinated divergence, in winter or otherwise. PM2.5 clusters in Delhi-NCR, coal plant proximity does not explain SO2, and fires within 100 km are associated with higher PM2.5 in the following days.
+
+## References
+
+::: {#refs}
+:::
