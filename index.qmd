@@ -79,11 +79,23 @@ This project has been built trying to balance learning with the genuine curiosit
 
 The coal plant map shows where the main sources lie relative to the study states, and the daily fire series shows the burning seasons.
 
+
+![Population Density and AQI Monitor Location](images/delhi_people_vs_monitors.png){#fig-aqiandpop width=90%}
+
 ![Coal power plants in and near the study area, sized by capacity.](images/coal_plants.png){#fig-plants width=80%}
 
 ![Daily vegetation-fire detections in the Punjab-Haryana box. Wheat-residue peaks occur in April-May of both years and a smaller paddy-residue peak in October-November 2025. The autumn 2026 series is provisional.](images/fires_daily.png){#fig-fires width=90%}
 
-![Location of Fires](images/fires_where.png){fig-fireswhere width = 90%}
+![Location of Fires](images/fires_where.png){#fig-fireswhere width=90%}
+
+![Availability of AQI Data](images/pm25_availability_stations.png){#fig-dataaqi width=90%}
+
+![Data of Fires in States](images/fires_when_howmany.png){#fig-fireswhen width=90%}
+
+![PM 2.5 Annual Map](images/pm25_annual_map.png){#fig-aqiannual width=90%}
+
+![PM 2.5 Availability](images/pm25_availability_states.png){#fig-aqistates width=90%}
+
 
 ## Hypothesis Testing
 
@@ -124,6 +136,12 @@ Divergence is concentrated in a few stations, not spread across the network.
 Comparing every three-month window, Nov-Jan ranks 7th of 20 with all stations. With GK1 and DTU removed it ranks around 3rd-5th, but by small margins (@fig-window). The stations whose gap falls most in winter are a mix of operators (CPCB, DPCC and IMD), so it is not an operator effect.
 
 ![Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026.](images/p3_window_spread.png){#fig-window width=80%}
+
+![Daily Moran](images/p3_daily_moran.png){#fig-dailymoran width=90%}
+
+![PM 2.5 Local Clusters](images/pm25_local_clusters.png){#fig-aqicluster width = 90%}
+
+![Divergence of Station Readings from Neighbours](images/p3_station_month_heatmap.png){#fig-aqidivergence width = 90%}
 
 ### P4: Coal plants
 
