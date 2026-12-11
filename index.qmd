@@ -20,12 +20,15 @@ prefer-html: true
 
 ## Introduction
 
-Since late 2025, Delhi's air-quality monitors have been at the centre of a political dispute. The opposition alleges that station data are being managed, that new stations were placed in green or distant areas, and that areas around sensors are watered to lower readings; the pollution control authorities deny tampering. It is also unclear whether readings are driven more by thermal power plants in the region or by the seasonal crop fires in the northern states. Compositional studies of pollution sources, seasonal variations, local and annual wind patterns and watershed-versus-administrative boundary issues compound the complexity of any consensus on data, let alone figure out the solution to the issue.
+Since late 2025, Delhi's air-quality monitors have been at the centre of a political dispute. The opposition alleges that station data are being managed, that new stations were placed in green or distant areas, and that areas around sensors are watered to lower readings. At the same time, the pollution control authorities deny tampering. It is also unclear whether readings are driven more by thermal power plants in the region or by the seasonal crop fires in the northern states. Compositional studies of pollution sources, seasonal variations, local and annual wind patterns and watershed-versus-administrative boundary issues compound the complexity of any consensus on data, leading to issues in enforcement, accountability and policy diagnosis.
 
 
 ![Pollution Haze over north India and farm fires in northern states.](images/nasa-delhi-pollution-1573005259.jpg){#fig-pollution width=80%}
 
 I use spatial data analysis to conduct tests on the spatial positioning of these sensors, spatial correlations in readings over time and spatial autocorrelations between major pollution sources (coal plants and farm fires in the northern states). They can show whether the monitors stand where people live, how pollution is spread across them, whether any station departs from its neighbours in a way chance does not explain, and whether readings track coal plants or fires. This study asks those questions for seven north Indian states (Delhi, Haryana, Punjab, Rajasthan, Uttar Pradesh, Bihar and Madhya Pradesh), with Delhi-NCR as a sub-region. Every test uses a null model and 999 simulations or permutations.
+
+
+![Area of STudy](images/study_area.png){#fig-studyarea width=90%}
 
 | ID | Hypothesis |
 |---|---|
@@ -72,36 +75,49 @@ This project has been built trying to balance learning with the genuine curiosit
 - **Autocorrelation (P2).** Moran's I with neighbours within a distance band (`st_dist_band`), row-standardised weights and 999 permutations. Local Moran's I classifies stations as high-high, low-low or outlier clusters, with a false discovery rate correction. `lm` tests whether population explains the clustering.
 - **Divergence (P3).** For each Delhi station and day, the gap is log PM2.5 minus the mean of its neighbours within 15 km (at least three reporting). Each station's gap is standardised against its own typical gap. A day below -3 is a sudden low. Level shifts compare the mean gap over the following 30 days with the previous 30.
 - **Plants (P4).** `lm` and the spatial lag model (`lagsarlm`) of log SO2 and log PM2.5 on log distance to the nearest coal plant, capacity within 100 km, local population and state, with Moran's I on the residuals.
-- **Fires (P5, P6).** Station-by-day panel of log PM2.5 on log(1 + fire counts) at lags of 0-3 days within 200 km (P5) and in three distance rings (P6), with station and week effects. Because daily readings are strongly autocorrelated, standard errors are clustered by station and by date [@cameron_robust_2011]; this is the only technique beyond the course toolkit.
+- **Fires (P5, P6).** Station-by-day panel of log PM2.5 on log(1 + fire counts) at lags of 0-3 days within 200 km (P5) and in three distance rings (P6), with station and week effects. Because daily readings are strongly autocorrelated, standard errors are clustered by station and by date [@cameron_robust_2011]
 - **Fire clustering.** Local Moran's I on 10 km cell counts maps hotspots by season. The pair correlation function `pcf` is compared with an envelope from patterns simulated from a smoothed intensity (σ = 20 km, 39 simulations per day). A cell-by-day panel on 20 km cells asks whether fire today follows fire in neighbouring cells yesterday.
 
 ## Exploratory Data Analysis
 
-The coal plant map shows where the main sources lie relative to the study states, and the daily fire series shows the burning seasons.
+The monitors are spread across 7 states of North India as shown below. However, outside of Delhi, the concentration of reporting monitors is very low.
 
+
+![AQI Monitor Location](images/stations_map.png){#fig-aqistates width=90%}
+
+We look at population density and AQI monitor location clustering using a kernel density function. The population functon is taken as density log per sq km by aggregating the Global Footprints data set.
 
 ![Population Density and AQI Monitor Location](images/delhi_people_vs_monitors.png){#fig-aqiandpop width=90%}
 
+Coal power plants are mapped based on their location in the study area along with a buffer of 100kms. The size of the bubble shows the capacity of the power plant. 
+
 ![Coal power plants in and near the study area, sized by capacity.](images/coal_plants.png){#fig-plants width=80%}
 
-![Daily vegetation-fire detections in the Punjab-Haryana box. Wheat-residue peaks occur in April-May of both years and a smaller paddy-residue peak in October-November 2025. The autumn 2026 series is provisional.](images/fires_daily.png){#fig-fires width=90%}
+The fire detection pattern shows two peaks after the wheat harvesting season in spring and the paddy harvesting season in winter. Even though the summer burning is much higher, due to the nature of wind patterns, its is the lower burning in winter which causes massive spikes in Delhi's AQI in the winters. 
 
-![Location of Fires](images/fires_where.png){#fig-fireswhere width=90%}
-
-![Availability of AQI Data](images/pm25_availability_stations.png){#fig-dataaqi width=90%}
+![Daily vegetation-fire detections in the Punjab-Haryana box. ](images/fires_daily.png){#fig-fires width=90%}
 
 ![Data of Fires in States](images/fires_when_howmany.png){#fig-fireswhen width=90%}
 
-![PM 2.5 Annual Map](images/pm25_annual_map.png){#fig-aqiannual width=90%}
+![Location of Fires](images/fires_where.png){#fig-fireswhere width=90%}
+
+
+The OpenAQI only collates information from data providers across the globe. On accessing the data, I found data availability to be missing from 2022 to 2025 and that limited the analysis to only one season. Even within this, I checked the availability and it can be seen that most monitors in Haryana came active midway through 2025 while Bihar monitors while present were far more erratic in data sharing. There are also broad strips of orange running across the data set which seem to indicate systemic stoppage/delay in data in weeks (missing data for 1-3 days in a week). The fact that these cluster in November 2026 does seem to indicate  a lower transmission of data than usual.
+
+![Availability of AQI Data](images/pm25_availability_stations.png){#fig-dataaqi width=90%}
 
 ![PM 2.5 Availability](images/pm25_availability_states.png){#fig-aqistates width=90%}
+
+The AQI levels are indicative of the gravity of issue in and around Delhi although other monitors across the plains are also fairly high by global standards. 
+
+![PM 2.5 Annual Map](images/pm25_annual_map.png){#fig-aqiannual width=90%}
 
 
 ## Hypothesis Testing
 
 ### P1: Where Delhi's monitors stand
 
-Delhi's 50 stations are spaced like a random pattern (Clark-Evans R = 0.93, p = 0.36; closest pair 663 m). The mean log10 population density at the stations is about 4.1 (roughly 12,600 people per km²).
+Delhi's 50 stations are spaced like a random pattern (Clark-Evans R = 0.93, p = 0.36; closest pair 663 m). The mean log10 population density at the stations is about 4.1 (roughly 12,600 people per km²). We test hypothesis 1 across various range of assumptions - comparing it to purely random placement at one extreme to purely population weighted random at the other. In between, we create population areas with range of population densities to mimic that sensors are randomly placed in builtup areas rather than including all open spaces/farmlands.
 
 ![Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null.](images/delhi_placement_nulls.png){#fig-placement width=75%}
 
@@ -115,7 +131,7 @@ Annual mean PM2.5 is positively and significantly autocorrelated against 999 per
 
 ![Local Moran's I clusters of annual mean PM2.5.](images/pm25_local_clusters.png){#fig-lisa width=80%}
 
-Clustering persists after adjusting for population, so density alone does not explain it. Adding state as a control absorbs much of it, with residual Moran's I still positive (0.11-0.18 in the specifications reported). Most of the structure is therefore between states, not within them.
+Clustering persists after adjusting for population. Adding state as a control absorbs much of it, with residual Moran's I still positive (0.11-0.18 in the specifications reported). Most of the structure is therefore between states, not within them. This is reasonable as readings are dependent on airsheds which span several states rather than just state boundaries.
 
 ### P3: Divergence from neighbours
 
@@ -137,11 +153,14 @@ Comparing every three-month window, Nov-Jan ranks 7th of 20 with all stations. W
 
 ![Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026.](images/p3_window_spread.png){#fig-window width=80%}
 
+The daily Moran's I surprisingly shows very low values indicating that the neighbouring AQI sensors do not move together in tandem as would be expected. The correlation is close to minimum in the winter of 2026. 
+
 ![Daily Moran](images/p3_daily_moran.png){#fig-dailymoran width=90%}
 
-![PM 2.5 Local Clusters](images/pm25_local_clusters.png){#fig-aqicluster width = 90%}
 
-![Divergence of Station Readings from Neighbours](images/p3_station_month_heatmap.png){#fig-aqidivergence width = 90%}
+We also see station gap with neighbours changing over time and the ones with higher negative variations are  those in the VIP areas. Before jumping to conclusion that they are tampered with, a more reasonable conclusion to be drawn is that these VIP areas are also the most green and ecologically concious areas with best municipal services and therefore there is good reason to believe that this divergence could at least partially be accounted for by this variation. 
+
+![Divergence of Station Readings from Neighbours](images/p3_station_month_heatmap.png){#fig-aqidivergence width=90%}
 
 ### P4: Coal plants
 

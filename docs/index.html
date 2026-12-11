@@ -179,7 +179,7 @@ background: #00e60495;
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Since late 2025, Delhi’s air-quality monitors have been at the centre of a political dispute. The opposition alleges that station data are being managed, that new stations were placed in green or distant areas, and that areas around sensors are watered to lower readings; the pollution control authorities deny tampering. It is also unclear whether readings are driven more by thermal power plants in the region or by the seasonal crop fires in the northern states. Compositional studies of pollution sources, seasonal variations, local and annual wind patterns and watershed-versus-administrative boundary issues compound the complexity of any consensus on data, let alone figure out the solution to the issue.</p>
+<p>Since late 2025, Delhi’s air-quality monitors have been at the centre of a political dispute. The opposition alleges that station data are being managed, that new stations were placed in green or distant areas, and that areas around sensors are watered to lower readings. At the same time, the pollution control authorities deny tampering. It is also unclear whether readings are driven more by thermal power plants in the region or by the seasonal crop fires in the northern states. Compositional studies of pollution sources, seasonal variations, local and annual wind patterns and watershed-versus-administrative boundary issues compound the complexity of any consensus on data, leading to issues in enforcement, accountability and policy diagnosis.</p>
 <div id="fig-pollution" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pollution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -191,6 +191,16 @@ Figure&nbsp;1: Pollution Haze over north India and farm fires in northern states
 </figure>
 </div>
 <p>I use spatial data analysis to conduct tests on the spatial positioning of these sensors, spatial correlations in readings over time and spatial autocorrelations between major pollution sources (coal plants and farm fires in the northern states). They can show whether the monitors stand where people live, how pollution is spread across them, whether any station departs from its neighbours in a way chance does not explain, and whether readings track coal plants or fires. This study asks those questions for seven north Indian states (Delhi, Haryana, Punjab, Rajasthan, Uttar Pradesh, Bihar and Madhya Pradesh), with Delhi-NCR as a sub-region. Every test uses a null model and 999 simulations or permutations.</p>
+<div id="fig-studyarea" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-studyarea-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/study_area.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Area of STudy"><img src="images/study_area.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-studyarea-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Area of STudy
+</figcaption>
+</figure>
+</div>
 <div id="tbl-hyp" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hyp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -308,60 +318,53 @@ Table&nbsp;2: Datasets
 <li><strong>Autocorrelation (P2).</strong> Moran’s I with neighbours within a distance band (<code>st_dist_band</code>), row-standardised weights and 999 permutations. Local Moran’s I classifies stations as high-high, low-low or outlier clusters, with a false discovery rate correction. <code>lm</code> tests whether population explains the clustering.</li>
 <li><strong>Divergence (P3).</strong> For each Delhi station and day, the gap is log PM2.5 minus the mean of its neighbours within 15 km (at least three reporting). Each station’s gap is standardised against its own typical gap. A day below -3 is a sudden low. Level shifts compare the mean gap over the following 30 days with the previous 30.</li>
 <li><strong>Plants (P4).</strong> <code>lm</code> and the spatial lag model (<code>lagsarlm</code>) of log SO2 and log PM2.5 on log distance to the nearest coal plant, capacity within 100 km, local population and state, with Moran’s I on the residuals.</li>
-<li><strong>Fires (P5, P6).</strong> Station-by-day panel of log PM2.5 on log(1 + fire counts) at lags of 0-3 days within 200 km (P5) and in three distance rings (P6), with station and week effects. Because daily readings are strongly autocorrelated, standard errors are clustered by station and by date <span class="citation" data-cites="cameron_robust_2011">(<a href="#ref-cameron_robust_2011" role="doc-biblioref">Cameron, Gelbach, and Miller 2011</a>)</span>; this is the only technique beyond the course toolkit.</li>
+<li><strong>Fires (P5, P6).</strong> Station-by-day panel of log PM2.5 on log(1 + fire counts) at lags of 0-3 days within 200 km (P5) and in three distance rings (P6), with station and week effects. Because daily readings are strongly autocorrelated, standard errors are clustered by station and by date <span class="citation" data-cites="cameron_robust_2011">(<a href="#ref-cameron_robust_2011" role="doc-biblioref">Cameron, Gelbach, and Miller 2011</a>)</span></li>
 <li><strong>Fire clustering.</strong> Local Moran’s I on 10 km cell counts maps hotspots by season. The pair correlation function <code>pcf</code> is compared with an envelope from patterns simulated from a smoothed intensity (σ = 20 km, 39 simulations per day). A cell-by-day panel on 20 km cells asks whether fire today follows fire in neighbouring cells yesterday.</li>
 </ul>
 </section>
 <section id="exploratory-data-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-data-analysis">Exploratory Data Analysis</h2>
-<p>The coal plant map shows where the main sources lie relative to the study states, and the daily fire series shows the burning seasons.</p>
+<p>The monitors are spread across 7 states of North India as shown below. However, outside of Delhi, the concentration of reporting monitors is very low.</p>
+<div id="fig-aqistates" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-aqistates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/stations_map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: AQI Monitor Location"><img src="images/stations_map.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqistates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: AQI Monitor Location
+</figcaption>
+</figure>
+</div>
+<p>We look at population density and AQI monitor location clustering using a kernel density function. The population functon is taken as density log per sq km by aggregating the Global Footprints data set.</p>
 <div id="fig-aqiandpop" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aqiandpop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/delhi_people_vs_monitors.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Population Density and AQI Monitor Location"><img src="images/delhi_people_vs_monitors.png" class="img-fluid figure-img" style="width:90.0%"></a>
+<a href="images/delhi_people_vs_monitors.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Population Density and AQI Monitor Location"><img src="images/delhi_people_vs_monitors.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqiandpop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Population Density and AQI Monitor Location
+Figure&nbsp;4: Population Density and AQI Monitor Location
 </figcaption>
 </figure>
 </div>
+<p>Coal power plants are mapped based on their location in the study area along with a buffer of 100kms. The size of the bubble shows the capacity of the power plant.</p>
 <div id="fig-plants" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-plants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/coal_plants.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Coal power plants in and near the study area, sized by capacity."><img src="images/coal_plants.png" class="img-fluid figure-img" style="width:80.0%"></a>
+<a href="images/coal_plants.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Coal power plants in and near the study area, sized by capacity."><img src="images/coal_plants.png" class="img-fluid figure-img" style="width:80.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-plants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Coal power plants in and near the study area, sized by capacity.
+Figure&nbsp;5: Coal power plants in and near the study area, sized by capacity.
 </figcaption>
 </figure>
 </div>
+<p>The fire detection pattern shows two peaks after the wheat harvesting season in spring and the paddy harvesting season in winter. Even though the summer burning is much higher, due to the nature of wind patterns, its is the lower burning in winter which causes massive spikes in Delhi’s AQI in the winters.</p>
 <div id="fig-fires" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fires-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/fires_daily.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Daily vegetation-fire detections in the Punjab-Haryana box. Wheat-residue peaks occur in April-May of both years and a smaller paddy-residue peak in October-November 2025. The autumn 2026 series is provisional."><img src="images/fires_daily.png" class="img-fluid figure-img" style="width:90.0%"></a>
+<a href="images/fires_daily.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Daily vegetation-fire detections in the Punjab-Haryana box."><img src="images/fires_daily.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fires-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Daily vegetation-fire detections in the Punjab-Haryana box. Wheat-residue peaks occur in April-May of both years and a smaller paddy-residue peak in October-November 2025. The autumn 2026 series is provisional.
-</figcaption>
-</figure>
-</div>
-<div id="fig-fireswhere" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-fireswhere-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/fires_where.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Location of Fires"><img src="images/fires_where.png" class="img-fluid figure-img" style="width:90.0%"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fireswhere-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: Location of Fires
-</figcaption>
-</figure>
-</div>
-<div id="fig-dataaqi" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-dataaqi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/pm25_availability_stations.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Availability of AQI Data"><img src="images/pm25_availability_stations.png" class="img-fluid figure-img" style="width:90.0%"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dataaqi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: Availability of AQI Data
+Figure&nbsp;6: Daily vegetation-fire detections in the Punjab-Haryana box.
 </figcaption>
 </figure>
 </div>
@@ -375,23 +378,45 @@ Figure&nbsp;7: Data of Fires in States
 </figcaption>
 </figure>
 </div>
-<div id="fig-aqiannual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-fireswhere" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-aqiannual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/pm25_annual_map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: PM 2.5 Annual Map"><img src="images/pm25_annual_map.png" class="img-fluid figure-img" style="width:90.0%"></a>
+<div aria-describedby="fig-fireswhere-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/fires_where.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Location of Fires"><img src="images/fires_where.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqiannual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8: PM 2.5 Annual Map
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fireswhere-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Location of Fires
+</figcaption>
+</figure>
+</div>
+<p>The OpenAQI only collates information from data providers across the globe. On accessing the data, I found data availability to be missing from 2022 to 2025 and that limited the analysis to only one season. Even within this, I checked the availability and it can be seen that most monitors in Haryana came active midway through 2025 while Bihar monitors while present were far more erratic in data sharing. There are also broad strips of orange running across the data set which seem to indicate systemic stoppage/delay in data in weeks (missing data for 1-3 days in a week). The fact that these cluster in November 2026 does seem to indicate a lower transmission of data than usual.</p>
+<div id="fig-dataaqi" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dataaqi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/pm25_availability_stations.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Availability of AQI Data"><img src="images/pm25_availability_stations.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dataaqi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Availability of AQI Data
 </figcaption>
 </figure>
 </div>
 <div id="fig-aqistates" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-aqistates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/pm25_availability_states.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: PM 2.5 Availability"><img src="images/pm25_availability_states.png" class="img-fluid figure-img" style="width:90.0%"></a>
+<a href="images/pm25_availability_states.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: PM 2.5 Availability"><img src="images/pm25_availability_states.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqistates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9: PM 2.5 Availability
+Figure&nbsp;10: PM 2.5 Availability
+</figcaption>
+</figure>
+</div>
+<p>The AQI levels are indicative of the gravity of issue in and around Delhi although other monitors across the plains are also fairly high by global standards.</p>
+<div id="fig-aqiannual" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-aqiannual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/pm25_annual_map.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11: PM 2.5 Annual Map"><img src="images/pm25_annual_map.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqiannual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: PM 2.5 Annual Map
 </figcaption>
 </figure>
 </div>
@@ -400,14 +425,14 @@ Figure&nbsp;9: PM 2.5 Availability
 <h2 class="anchored" data-anchor-id="hypothesis-testing">Hypothesis Testing</h2>
 <section id="p1-where-delhis-monitors-stand" class="level3">
 <h3 class="anchored" data-anchor-id="p1-where-delhis-monitors-stand">P1: Where Delhi’s monitors stand</h3>
-<p>Delhi’s 50 stations are spaced like a random pattern (Clark-Evans R = 0.93, p = 0.36; closest pair 663 m). The mean log10 population density at the stations is about 4.1 (roughly 12,600 people per km²).</p>
+<p>Delhi’s 50 stations are spaced like a random pattern (Clark-Evans R = 0.93, p = 0.36; closest pair 663 m). The mean log10 population density at the stations is about 4.1 (roughly 12,600 people per km²). We test hypothesis 1 across various range of assumptions - comparing it to purely random placement at one extreme to purely population weighted random at the other. In between, we create population areas with range of population densities to mimic that sensors are randomly placed in builtup areas rather than including all open spaces/farmlands.</p>
 <div id="fig-placement" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-placement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/delhi_placement_nulls.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null."><img src="images/delhi_placement_nulls.png" class="img-fluid figure-img" style="width:75.0%"></a>
+<a href="images/delhi_placement_nulls.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;12: Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null."><img src="images/delhi_placement_nulls.png" class="img-fluid figure-img" style="width:75.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-placement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10: Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null.
+Figure&nbsp;12: Observed mean log10 density at the 50 stations (red) against 999 simulated patterns under each null.
 </figcaption>
 </figure>
 </div>
@@ -423,14 +448,14 @@ Figure&nbsp;10: Observed mean log10 density at the 50 stations (red) against 999
 <div id="fig-lisa" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/pm25_local_clusters.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11: Local Moran’s I clusters of annual mean PM2.5."><img src="images/pm25_local_clusters.png" class="img-fluid figure-img" style="width:80.0%"></a>
+<a href="images/pm25_local_clusters.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Figure&nbsp;13: Local Moran’s I clusters of annual mean PM2.5."><img src="images/pm25_local_clusters.png" class="img-fluid figure-img" style="width:80.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11: Local Moran’s I clusters of annual mean PM2.5.
+Figure&nbsp;13: Local Moran’s I clusters of annual mean PM2.5.
 </figcaption>
 </figure>
 </div>
-<p>Clustering persists after adjusting for population, so density alone does not explain it. Adding state as a control absorbs much of it, with residual Moran’s I still positive (0.11-0.18 in the specifications reported). Most of the structure is therefore between states, not within them.</p>
+<p>Clustering persists after adjusting for population. Adding state as a control absorbs much of it, with residual Moran’s I still positive (0.11-0.18 in the specifications reported). Most of the structure is therefore between states, not within them. This is reasonable as readings are dependent on airsheds which span several states rather than just state boundaries.</p>
 </section>
 <section id="p3-divergence-from-neighbours" class="level3">
 <h3 class="anchored" data-anchor-id="p3-divergence-from-neighbours">P3: Divergence from neighbours</h3>
@@ -438,10 +463,10 @@ Figure&nbsp;11: Local Moran’s I clusters of annual mean PM2.5.
 <div id="fig-p3" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-p3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p3_station_divergence.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;12: The six Delhi stations with the largest sustained drop relative to their neighbours (30-day mean gap in log PM2.5)."><img src="images/p3_station_divergence.png" class="img-fluid figure-img" style="width:85.0%"></a>
+<a href="images/p3_station_divergence.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Figure&nbsp;14: The six Delhi stations with the largest sustained drop relative to their neighbours (30-day mean gap in log PM2.5)."><img src="images/p3_station_divergence.png" class="img-fluid figure-img" style="width:85.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-p3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;12: The six Delhi stations with the largest sustained drop relative to their neighbours (30-day mean gap in log PM2.5).
+Figure&nbsp;14: The six Delhi stations with the largest sustained drop relative to their neighbours (30-day mean gap in log PM2.5).
 </figcaption>
 </figure>
 </div>
@@ -455,36 +480,46 @@ Figure&nbsp;12: The six Delhi stations with the largest sustained drop relative 
 <div id="fig-winter" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-winter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p3_divergence_vs_pollution.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Figure&nbsp;13: Weekly Delhi PM2.5 against measures of divergence from neighbours. The blue band is November-January."><img src="images/p3_divergence_vs_pollution.png" class="img-fluid figure-img" style="width:85.0%"></a>
+<a href="images/p3_divergence_vs_pollution.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Figure&nbsp;15: Weekly Delhi PM2.5 against measures of divergence from neighbours. The blue band is November-January."><img src="images/p3_divergence_vs_pollution.png" class="img-fluid figure-img" style="width:85.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-winter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;13: Weekly Delhi PM2.5 against measures of divergence from neighbours. The blue band is November-January.
+Figure&nbsp;15: Weekly Delhi PM2.5 against measures of divergence from neighbours. The blue band is November-January.
 </figcaption>
 </figure>
 </div>
-<p>Comparing every three-month window, Nov-Jan ranks 7th of 20 with all stations. With GK1 and DTU removed it ranks around 3rd-5th, but by small margins (<a href="#fig-window" class="quarto-xref">Figure&nbsp;14</a>). The stations whose gap falls most in winter are a mix of operators (CPCB, DPCC and IMD), so it is not an operator effect.</p>
+<p>Comparing every three-month window, Nov-Jan ranks 7th of 20 with all stations. With GK1 and DTU removed it ranks around 3rd-5th, but by small margins (<a href="#fig-window" class="quarto-xref">Figure&nbsp;16</a>). The stations whose gap falls most in winter are a mix of operators (CPCB, DPCC and IMD), so it is not an operator effect.</p>
 <div id="fig-window" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p3_window_spread.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Figure&nbsp;14: Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026."><img src="images/p3_window_spread.png" class="img-fluid figure-img" style="width:80.0%"></a>
+<a href="images/p3_window_spread.png" class="lightbox" data-gallery="quarto-lightbox-gallery-16" title="Figure&nbsp;16: Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026."><img src="images/p3_window_spread.png" class="img-fluid figure-img" style="width:80.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;14: Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026.
+Figure&nbsp;16: Spread across stations of the three-month shift relative to the rest of the year. Red is Nov 2025-Jan 2026.
 </figcaption>
 </figure>
 </div>
+<p>The daily Moran’s I surprisingly shows very low values indicating that the neighbouring AQI sensors do not move together in tandem as would be expected. The correlation is close to minimum in the winter of 2026.</p>
 <div id="fig-dailymoran" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-dailymoran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p3_daily_moran.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15" title="Figure&nbsp;15: Daily Moran"><img src="images/p3_daily_moran.png" class="img-fluid figure-img" style="width:90.0%"></a>
+<a href="images/p3_daily_moran.png" class="lightbox" data-gallery="quarto-lightbox-gallery-17" title="Figure&nbsp;17: Daily Moran"><img src="images/p3_daily_moran.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dailymoran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;15: Daily Moran
+Figure&nbsp;17: Daily Moran
 </figcaption>
 </figure>
 </div>
-<p><img src="images/pm25_local_clusters.png" class="img-fluid" alt="PM 2.5 Local Clusters">{#fig-aqicluster width = 90%}</p>
-<p><img src="images/p3_station_month_heatmap.png" class="img-fluid" alt="Divergence of Station Readings from Neighbours">{#fig-aqidivergence width = 90%}</p>
+<p>We also see station gap with neighbours changing over time and the ones with higher negative variations are those in the VIP areas. Before jumping to conclusion that they are tampered with, a more reasonable conclusion to be drawn is that these VIP areas are also the most green and ecologically concious areas with best municipal services and therefore there is good reason to believe that this divergence could at least partially be accounted for by this variation.</p>
+<div id="fig-aqidivergence" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-aqidivergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/p3_station_month_heatmap.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18" title="Figure&nbsp;18: Divergence of Station Readings from Neighbours"><img src="images/p3_station_month_heatmap.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-aqidivergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;18: Divergence of Station Readings from Neighbours
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="p4-coal-plants" class="level3">
 <h3 class="anchored" data-anchor-id="p4-coal-plants">P4: Coal plants</h3>
@@ -537,10 +572,10 @@ Table&nbsp;3: Distance to coal plants and station readings, controlling for loca
 <div id="fig-so2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-so2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p4_so2_distance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-16" title="Figure&nbsp;16: SO2 against distance to the nearest coal plant, by state."><img src="images/p4_so2_distance.png" class="img-fluid figure-img" style="width:75.0%"></a>
+<a href="images/p4_so2_distance.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19" title="Figure&nbsp;19: SO2 against distance to the nearest coal plant, by state."><img src="images/p4_so2_distance.png" class="img-fluid figure-img" style="width:75.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-so2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;16: SO2 against distance to the nearest coal plant, by state.
+Figure&nbsp;19: SO2 against distance to the nearest coal plant, by state.
 </figcaption>
 </figure>
 </div>
@@ -553,10 +588,10 @@ Figure&nbsp;16: SO2 against distance to the nearest coal plant, by state.
 <div id="fig-fire-coef" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fire-coef-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/p5_p6_fire_coefs.png" class="lightbox" data-gallery="quarto-lightbox-gallery-17" title="Figure&nbsp;17: Fire coefficients for PM2.5 with 95% intervals (two-way clustered by station and date)."><img src="images/p5_p6_fire_coefs.png" class="img-fluid figure-img" style="width:85.0%"></a>
+<a href="images/p5_p6_fire_coefs.png" class="lightbox" data-gallery="quarto-lightbox-gallery-20" title="Figure&nbsp;20: Fire coefficients for PM2.5 with 95% intervals (two-way clustered by station and date)."><img src="images/p5_p6_fire_coefs.png" class="img-fluid figure-img" style="width:85.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fire-coef-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;17: Fire coefficients for PM2.5 with 95% intervals (two-way clustered by station and date).
+Figure&nbsp;20: Fire coefficients for PM2.5 with 95% intervals (two-way clustered by station and date).
 </figcaption>
 </figure>
 </div>
@@ -567,10 +602,10 @@ Figure&nbsp;17: Fire coefficients for PM2.5 with 95% intervals (two-way clustere
 <div id="fig-hotspots" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-hotspots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/fire_hotspots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18" title="Figure&nbsp;18: Local Moran’s I hotspots of fire counts on 10 km cells, by season."><img src="images/fire_hotspots.png" class="img-fluid figure-img" style="width:75.0%"></a>
+<a href="images/fire_hotspots.png" class="lightbox" data-gallery="quarto-lightbox-gallery-21" title="Figure&nbsp;21: Local Moran’s I hotspots of fire counts on 10 km cells, by season."><img src="images/fire_hotspots.png" class="img-fluid figure-img" style="width:75.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hotspots-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;18: Local Moran’s I hotspots of fire counts on 10 km cells, by season.
+Figure&nbsp;21: Local Moran’s I hotspots of fire counts on 10 km cells, by season.
 </figcaption>
 </figure>
 </div>
@@ -578,10 +613,10 @@ Figure&nbsp;18: Local Moran’s I hotspots of fire counts on 10 km cells, by sea
 <div id="fig-pcf" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="images/fire_pcf_envelopes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19" title="Figure&nbsp;19: Pair correlation function with envelope on the two busiest days."><img src="images/fire_pcf_envelopes.png" class="img-fluid figure-img" style="width:85.0%"></a>
+<a href="images/fire_pcf_envelopes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-22" title="Figure&nbsp;22: Pair correlation function with envelope on the two busiest days."><img src="images/fire_pcf_envelopes.png" class="img-fluid figure-img" style="width:85.0%"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;19: Pair correlation function with envelope on the two busiest days.
+Figure&nbsp;22: Pair correlation function with envelope on the two busiest days.
 </figcaption>
 </figure>
 </div>
